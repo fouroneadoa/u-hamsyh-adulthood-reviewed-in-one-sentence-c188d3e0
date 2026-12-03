@@ -19,7 +19,7 @@ MIN_CHARS = 1
 MAX_CHARS = 160
 
 
-def validate(text: str) -> None:
+def validate_length(text: str) -> None:
     if not (MIN_CHARS <= len(text) <= MAX_CHARS):
         raise ValueError(f"entry is {len(text)} chars, gate is 1-160")
     if not text.strip():
@@ -29,12 +29,20 @@ def validate(text: str) -> None:
     words = text.split()
     if len(words) > MAX_WORDS:
         raise ValueError(f"entry is {len(words)} words, cap is 25")
+
+
+def validate_single_sentence(text: str) -> None:
     # Exactly one sentence: one terminal period, ignoring "a.m." style
     # abbreviations (none present here, but keep the check honest).
     body = text.replace("a.m.", "am").replace("p.m.", "pm")
     terminators = sum(body.count(c) for c in ".!?")
     if terminators != 1:
         raise ValueError(f"entry has {terminators} sentence terminators, want 1")
+
+
+def validate(text: str) -> None:
+    validate_length(text)
+    validate_single_sentence(text)
 
 
 def main() -> int:
